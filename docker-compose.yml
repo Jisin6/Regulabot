@@ -1,0 +1,33 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: regulabot-db
+    environment:
+      POSTGRES_USER: regula
+      POSTGRES_PASSWORD: regula
+      POSTGRES_DB: regulabot
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U regula -d regulabot" ]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: regulabot-api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://regula:regula@db:5432/regulabot
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: [ "full" ] # run with: docker compose --profile full up
+
+volumes:
+  pgdata:
