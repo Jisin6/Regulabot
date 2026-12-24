@@ -22,6 +22,10 @@ pool = ConnectionPool(
     min_size=1,
     max_size=5,
     configure=_configure,
+    # Test a connection before handing it out: a serverless DB (Neon) suspends when
+    # idle, and the pool would otherwise reuse a dead connection and fail once.
+    check=ConnectionPool.check_connection,
+    kwargs={"connect_timeout": 15},
     open=False,
 )
 

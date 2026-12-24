@@ -68,7 +68,7 @@ def ask(question: str, mode: str, top_k: int) -> tuple[dict | None, str | None]:
         detail = r.json().get("detail", "")
     except ValueError:
         detail = ""
-    if r.status_code in (502, 503):
+    if r.status_code in (429, 502, 503):
         return None, detail or "The service is temporarily unavailable. Try again shortly."
     return None, f"Unexpected error ({r.status_code})."
 

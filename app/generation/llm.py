@@ -17,7 +17,7 @@ def _client() -> OpenAI:
         base_url=settings.llm_base_url,
         api_key=settings.llm_api_key,
         timeout=30.0,
-        max_retries=1,
+        max_retries=3,
     )
 
 
@@ -29,7 +29,7 @@ def complete(messages: list[dict[str, str]]) -> str:
         model=settings.llm_model,
         messages=messages,
         temperature=0.1,
-        max_tokens=1500,
+        max_tokens=800,
         extra_body=extra or None,
     )
     text = (resp.choices[0].message.content or "").strip()

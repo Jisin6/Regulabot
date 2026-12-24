@@ -37,3 +37,16 @@ def test_llm_failure_becomes_502(monkeypatch):
     monkeypatch.setattr(main, "answer_question", boom)
     r = client.post("/ask", json={"question": "valid question"})
     assert r.status_code == 502
+
+
+
+def test_rate_limit_becomes_429(monkeypatch):
+    def boom(*a, **k):
+        raise openai.RateLimitError(
+            "rate limited",
+            response=httpx.Response(429, request=httpx.Request("POST", "https://example.com")),
+            body=None,
+        )
+
+    monkeypatch.setattr(main, "answer_question", boom)
+    assert client.post("/ask", json={"question": "valid question"}).status_code == 429

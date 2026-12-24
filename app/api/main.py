@@ -65,6 +65,8 @@ def ask(req: AskRequest) -> AskResponse:
         result = answer_question(req.question, req.mode, req.top_k)
     except psycopg.OperationalError:
         raise HTTPException(status_code=503, detail="Database unavailable")
+    except openai.RateLimitError:
+        raise HTTPException(status_code=429, detail="The language model is busy. Please try again in a few seconds.")
     except (openai.OpenAIError, RuntimeError) as exc:
         logger.error("LLM failure: %s", exc)
         raise HTTPException(status_code=502, detail="The language model is unavailable, try again shortly")
