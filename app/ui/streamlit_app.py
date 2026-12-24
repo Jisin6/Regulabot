@@ -5,7 +5,17 @@ import requests
 import streamlit as st
 
 # Read from the environment (not app.config) so the UI deploys without DB settings.
-API_URL = os.getenv("API_URL", "http://localhost:8000").rstrip("/")
+def _api_url() -> str:
+    url = os.getenv("API_URL")
+    if not url:
+        try:
+            url = st.secrets["API_URL"]  # set in Streamlit Cloud > Settings > Secrets
+        except Exception:
+            url = "http://localhost:8000"
+    return url.rstrip("/")
+
+
+API_URL = _api_url()
 
 EXAMPLES = [
     "What is the re-KYC periodicity for low-risk customers?",
