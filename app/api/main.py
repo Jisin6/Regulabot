@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 import openai
 import psycopg
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 
 from app.db import get_conn, open_pool, pool
 from app.generation.answer import Answer, answer_question
@@ -40,6 +41,11 @@ def log_query(question: str, result: Answer, total_ms: int) -> None:
             )
     except Exception:
         logger.exception("could not write query_log")
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse("/docs")
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -86,3 +92,4 @@ def documents() -> list[DocumentOut]:
     except psycopg.OperationalError:
         raise HTTPException(status_code=503, detail="Database unavailable")
     return [DocumentOut(id=r[0], title=r[1], issuer=r[2], year=r[3], chunks=r[4]) for r in rows]
+
